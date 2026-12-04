@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- `Signal` names `private_profile`: the app runs in a private or secure space of
+  an Android phone, which is not a clone.
+
 ## 0.6.0
 
 - The `AgentDetection` constant (`'interaction'`) with its same-named type:
