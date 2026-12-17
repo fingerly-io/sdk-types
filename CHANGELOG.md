@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- `Continuity` has `Device`, and the report and answer types carry the device
+  mark (`mark`, `next_mark`) and the readings that go with it (`clock`, `touch`,
+  `uptime`).
+- `Signal` names `private_recurrence`: private visits that look alike keep
+  coming back more often than usual.
+
 ## 0.6.1
 
 - `Signal` names `private_profile`: the app runs in a private or secure space of
