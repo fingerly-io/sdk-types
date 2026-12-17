@@ -121,11 +121,11 @@ export type ConsentState = (typeof ConsentState)[keyof typeof ConsentState]
  * Whether a browser SDK asks the server to carry an identified private window
  * across the reports of one tab.
  *
- * `none` is the default: the SDK keeps nothing in the browser. With `session`
- * each report asks for a session seal, and the SDK keeps the one the answer
- * carries in `sessionStorage` for the life of the tab and sends it back on
- * the next report. The seal is read and written only while consent is
- * `granted`, and removed when consent is denied.
+ * `device` is the default. With `none` the SDK keeps nothing in the browser.
+ * With `session` each report asks for a session seal, and the SDK keeps the
+ * one the answer carries in `sessionStorage` for the life of the tab and
+ * sends it back on the next report. The seal is read and written only while
+ * consent is `granted`, and removed when consent is denied.
  *
  * `device` is `session`, and on iPhone Safari it also recognises the phone on
  * later visits and across its normal and private windows: the SDK keeps a
