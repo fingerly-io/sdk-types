@@ -92,6 +92,7 @@ describe('v3 submission envelope and risk signal catalogue', () => {
       'emulator',
       'simulator',
       'incognito',
+      'private_recurrence',
       'automation',
       'fetch_metadata_missing',
       'web_ticket_missing',
@@ -127,12 +128,12 @@ describe('web freshness ticket', () => {
 })
 
 describe('web session seal', () => {
-  it('names the two continuity modes', () => {
-    expectTypeOf<Continuity>().toEqualTypeOf<'none' | 'session'>()
+  it('names the three continuity modes', () => {
+    expectTypeOf<Continuity>().toEqualTypeOf<'none' | 'session' | 'device'>()
   })
 
   it('carries only the session mode and an optional seal on the submission', () => {
-    expectTypeOf<IdentifySubmission['continuity']>().toEqualTypeOf<'session' | undefined>()
+    expectTypeOf<IdentifySubmission['continuity']>().toEqualTypeOf<'session' | 'device' | undefined>()
     expectTypeOf<IdentifySubmission['seal']>().toEqualTypeOf<string | undefined>()
   })
 

@@ -66,9 +66,9 @@ The package ships ESM and CommonJS entry points with declarations (`dist` only).
   `op: 'ticket'` request body and the `{ ticket, expires_at, pow_bits? }`
   answer, also returned as `next_ticket` on a web identification answer.
 - **Web session seal (`Continuity`, `SessionSeal`):** the `continuity` mode a
-  browser client is built with (`'none'` by default, or `'session'`), and the
+  browser client is built with (`'device'` by default, `'session'` or `'none'`), and the
   `{ seal, expires_at }` a web identification answer carries as `next_seal`
-  when the report asked for `continuity: 'session'`.
+  when the report asked for `continuity: 'session'` or `'device'`.
 - **Collection options (`CollectOptions`, `IdentifyOptions`):** `signal`
   (`AbortSignalLike`), `incognitoDetection: 'standard' | 'extended'`, and `tag`.
 - **1-RTT server answer (`IdentifyResult`, `NativeIdentifyResult`):** `requestId`,

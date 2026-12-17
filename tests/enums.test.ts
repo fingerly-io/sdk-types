@@ -47,6 +47,7 @@ const SERVER_GROUPS = [
   'mitm_attack',
   'network_anomaly',
   'privacy_settings',
+  'private_recurrence',
   'private_profile',
   'remote_control',
   'report_incomplete',
@@ -159,7 +160,7 @@ describe('enum constants', () => {
     expect(Object.values(Confidence)).toEqual(['low', 'medium', 'high'])
     expect(Object.values(EventState)).toEqual(['pending', 'enriched', 'unavailable'])
     expect(Object.values(ConsentState)).toEqual(['granted', 'pending', 'denied'])
-    expect(Object.values(Continuity)).toEqual(['none', 'session'])
+    expect(Object.values(Continuity)).toEqual(['none', 'session', 'device'])
     expect(Object.values(IncognitoDetection)).toEqual(['standard', 'extended'])
     expect(Object.values(AgentDetection)).toEqual(['interaction'])
     expect(Object.values(SdkPlatform)).toEqual([

@@ -106,7 +106,8 @@ export interface MobileIdentifyOptions {
  * consent error - and are kept apart only because a consent tool reports them
  * apart. The one difference: with `continuity: 'session'`, a browser SDK
  * removes the session seal it holds in `sessionStorage` when consent is set to
- * `denied`, and leaves it unread while consent is `pending`.
+ * `denied`, and leaves it unread while consent is `pending`. The same holds for
+ * the device mark of `continuity: 'device'` in `localStorage`.
  */
 export const ConsentState = {
   Granted: 'granted',
@@ -125,10 +126,15 @@ export type ConsentState = (typeof ConsentState)[keyof typeof ConsentState]
  * carries in `sessionStorage` for the life of the tab and sends it back on
  * the next report. The seal is read and written only while consent is
  * `granted`, and removed when consent is denied.
+ *
+ * `device` is `session`, and on iPhone Safari it also recognises the phone on
+ * later visits and across its normal and private windows: the SDK keeps a
+ * device mark in `localStorage` under the same consent rules.
  */
 export const Continuity = {
   None: 'none',
   Session: 'session',
+  Device: 'device',
 } as const
 /** One of the modes in {@link Continuity}. */
 export type Continuity = (typeof Continuity)[keyof typeof Continuity]
@@ -308,6 +314,7 @@ export const Signal = {
   HighActivity: 'high_activity',
   IncognitoMode: 'incognito_mode',
   Incognito: 'incognito',
+  PrivateRecurrence: 'private_recurrence',
   PrivacySettings: 'privacy_settings',
   EmbeddedWebView: 'embedded_web_view',
   ActiveCall: 'active_call',
@@ -411,17 +418,41 @@ export interface IdentifySubmission {
    */
   ticket_pow?: string
   /**
-   * Asks for a session seal with the answer (web only). Sent on every report
-   * while the client's `continuity` option is `session`, and omitted
-   * otherwise; the server then issues no seal.
+   * Asks for a session seal with the answer, and with `device` for a device
+   * mark too (web only). Sent on every report while the client's `continuity`
+   * option is `session` or `device`, and omitted otherwise; the server then
+   * issues neither.
    */
-  continuity?: typeof Continuity.Session
+  continuity?: typeof Continuity.Session | typeof Continuity.Device
   /**
    * The session seal the previous answer in this tab carried as `next_seal`
    * (web only, with `continuity`). Omitted when none is held or the held one
    * has expired. One the server cannot verify is ignored, never refused.
    */
   seal?: string
+  /**
+   * The device mark the last answer to carry one gave this browser as
+   * `next_mark` (web only, with `continuity: 'device'`). One the server cannot
+   * verify is ignored, never refused.
+   */
+  mark?: string
+  /**
+   * Technical readings, at most 40 pairs of numbers (web only, with
+   * `continuity: 'device'` on an iPhone). Used for the answer and not stored
+   * with the event.
+   */
+  clock?: readonly (readonly [number, number])[]
+  /**
+   * A technical reading (web only, with `continuity: 'device'` on an iPhone).
+   * Used for the answer and not stored with the event.
+   */
+  touch?: number
+  /**
+   * Technical readings, at most 8 triples of numbers (web only, with
+   * `continuity: 'device'` on an iPhone). Used for the answer and not stored
+   * with the event.
+   */
+  uptime?: readonly (readonly [number, number, number])[]
 }
 
 /**
