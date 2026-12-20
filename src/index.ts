@@ -6,8 +6,8 @@
  * name it; what does not belong here is the code that reads a `window`.
  *
  * Every closed set of values is an `as const` object with a same-named type,
- * so `result.suspectLevel === SuspectLevel.High` and
- * `result.suspectLevel === 'high'` both type-check. A member is its value in
+ * so `result.risk?.level === SuspectLevel.High` and
+ * `result.risk?.level === 'high'` both type-check. A member is its value in
  * PascalCase, word by word: `fingerprint_suppressed` is
  * `Signal.FingerprintSuppressed`, `react-native-ios` is
  * `SdkPlatform.ReactNativeIos`.
@@ -245,9 +245,9 @@ export type SuspectLevel = (typeof SuspectLevel)[keyof typeof SuspectLevel]
 
 /**
  * Every signal group and raw detector identifier the server reports, the same
- * list as `Signal` in `@fingerly/node`. A trigger's `signal` is a raw
- * detector, such as `vpn_public`; its `group` is the group it is reported
- * under, such as `vpn`.
+ * list as `Signal` in `@fingerly/node`. A signal group, such as `vpn`, is a
+ * key of an event's `signals`; a raw signal, such as `vpn_public`, is one
+ * that fired inside a group.
  */
 export const Signal = {
   Tor: 'tor',
@@ -295,8 +295,8 @@ export const Signal = {
   DeviceActivityHigh: 'device_activity_high',
   DeviceActivityVeryHigh: 'device_activity_very_high',
   MitmAttack: 'mitm_attack',
-  FridaDetected: 'frida_detected',
-  Frida: 'frida',
+  InstrumentationDetected: 'instrumentation_detected',
+  Instrumentation: 'instrumentation',
   BrowserTampering: 'browser_tampering',
   Tampering: 'tampering',
   AntidetectBrowser: 'antidetect_browser',
@@ -354,43 +354,61 @@ export const EventState = {
 /** One of the states in {@link EventState}. */
 export type EventState = (typeof EventState)[keyof typeof EventState]
 
-/** One active risk trigger (`IdentifyTriggerOut` in OpenAPI). */
-export interface IdentifyTrigger {
-  signal: SignalName
-  group?: SignalName
-  weight?: number | null
-  confidence?: Confidence | (string & {})
+/**
+ * Who the visitor is, as an identification answer says it (`visitor` in
+ * `IdentifyOut`).
+ */
+export interface IdentifyVisitor {
+  /**
+   * The stable project-scoped visitor ID, or `null` when the answer names no
+   * visitor: whenever `identifiable` is `false`, and on a replay whose stored
+   * record holds no verdict.
+   */
+  id: string | null
+  /**
+   * `false` when the report carried too little independent evidence to
+   * identify a device.
+   */
+  identifiable: boolean
+  /** `true` only when this answer created the visitor; always `false` when `id` is `null`. */
+  isNew: boolean
+  /** How sure the match is, 0 to 100; `0` when `id` is `null`. */
+  confidence: number
 }
 
-/** What a native `identify()` resolves with. See [[IdentifyResult]]. */
-export interface NativeIdentifyResult {
+/**
+ * The risk verdict of an identification answer (`risk` in `IdentifyOut`).
+ */
+export interface IdentifyRisk {
+  /** Weighted sum of the signals that fired, under the project's weights. */
+  score: number
+  /** The band the score falls in, compared with {@link SuspectLevel}. */
+  level: SuspectLevel | (string & {})
+}
+
+/**
+ * What `identify()` resolves with: the server's identification answer
+ * (`IdentifyOut`) in camelCase.
+ */
+export interface IdentifyResult {
   requestId: string
-
-  /** Who this visitor is (`""` when `identifiable === false`). */
-  visitorId: string
-  /** `null` when the server did not say, which is not the same as `false`. */
-  visitorIsNew: boolean | null
-  /**
-   * How sure the server is, 0 to 100 (`0` when `visitorId === ""`). `null`
-   * when it did not say.
-   */
-  visitorConfidence: number | null
-  /** `null` when the server did not say. */
-  identifiable: boolean | null
-  /**
-   * True when this submission was answered before under the same idempotency
-   * key and the stored verdict was replayed. `null` when the server did not say.
-   */
-  duplicate: boolean | null
-
-  /** As [[IdentifyResult.state]]. */
+  /** `enriched`, or `unavailable` when the address could not be looked up. */
   state: EventState | (string & {})
+  /**
+   * `true` when this submission replayed the stored answer of an earlier one
+   * sent under the same `Idempotency-Key`.
+   */
+  duplicate: boolean
+  visitor: IdentifyVisitor
+  /**
+   * `null` when the event is unscored, or when the SDK key hides the score
+   * from the client. Not the same as a score of zero.
+   */
+  risk: IdentifyRisk | null
+}
 
-  /** `null` when absent: unscored, or hidden by the SDK key. Not the same as zero. */
-  suspectScore: number | null
-  /** `null` when absent, for the same reasons as [[suspectScore]]. */
-  suspectLevel: SuspectLevel | null
-
+/** What a native `identify()` resolves with: {@link IdentifyResult} and the report it sent. */
+export interface NativeIdentifyResult extends IdentifyResult {
   report: SignalReport
 }
 
@@ -491,59 +509,4 @@ export interface SessionSeal {
   seal: string
   /** RFC 3339 UTC. */
   expires_at: string
-}
-
-/**
- * The server's v3 identification answer (`IdentifyOut`).
- */
-export interface IdentifyResult {
-  requestId: string
-
-  /**
-   * Stable project-scoped visitor identifier, or `""` whenever
-   * `identifiable === false`, the report came from a genuine embedded WebView,
-   * or an unmatched Web report is high-risk (Option B).
-   */
-  visitorId: string
-  /**
-   * `true` only when a new visitor row was minted; always `false` when
-   * `visitorId === ""`.
-   */
-  visitorIsNew: boolean
-
-  /**
-   * Match confidence from 0 to 100 (`0` when `visitorId === ""` or freshly minted).
-   */
-  visitorConfidence: number
-
-  /**
-   * `false` when the report carried too little independent entropy to identify
-   * a device.
-   */
-  identifiable: boolean
-
-  /**
-   * `true` when this submission replayed a cached verdict under the same
-   * `Idempotency-Key`.
-   */
-  duplicate?: boolean
-
-  /**
-   * `enriched`, or `unavailable` when the address could not be looked up.
-   */
-  state: EventState | (string & {})
-
-  /**
-   * Weighted sum of the signals that fired, or `null` when unscored or hidden
-   * by `hide_client_score` on public keys.
-   */
-  suspectScore: number | null
-  /** `low`, `medium`, or `high`; `null` whenever [[suspectScore]] is `null`. */
-  suspectLevel: SuspectLevel | null
-
-  /**
-   * Active risk signals and weights (populated only for direct secret-key
-   * callers; omitted on public browser keys).
-   */
-  triggers?: IdentifyTrigger[]
 }

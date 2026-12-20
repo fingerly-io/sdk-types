@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0
+
+- `IdentifyResult` is the grouped identification answer: `requestId`,
+  `state`, `duplicate`, `visitor` (`IdentifyVisitor`: `id`, which is `null`
+  when the visitor is not identifiable, `identifiable`, `isNew`,
+  `confidence`) and `risk` (`IdentifyRisk`: `score` and `level`, or `null`
+  when unscored or hidden). `NativeIdentifyResult` is the same plus `report`.
+- `Signal.InstrumentationDetected` (`instrumentation_detected`) and
+  `Signal.Instrumentation` (`instrumentation`) name the instrumentation group
+  and its signal.
+- From 1.0.0 the package follows semantic versioning.
+
 ## 0.7.0
 
 - `Continuity` has `Device`, and the report and answer types carry the device

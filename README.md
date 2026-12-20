@@ -40,7 +40,7 @@ already depend on it. Install it when you want to type your own code against the
 2. Install:
 
    ```sh
-   npm install -D @fingerly/types@^0.7.0
+   npm install -D @fingerly/types@^1.0.0
    ```
 
 3. Import the types and constants you need:
@@ -49,8 +49,9 @@ already depend on it. Install it when you want to type your own code against the
    import { SuspectLevel, type IdentifyResult } from '@fingerly/types'
 
    function describe(result: IdentifyResult): string {
-     if (result.suspectLevel === SuspectLevel.High) return `${result.visitorId}: review`
-     return `${result.visitorId}: ${result.suspectLevel ?? 'not scored'}`
+     const who = result.visitor.id ?? 'unidentified'
+     if (result.risk?.level === SuspectLevel.High) return `${who}: review`
+     return `${who}: ${result.risk?.level ?? 'not scored'}`
    }
    ```
 
@@ -71,20 +72,23 @@ The package ships ESM and CommonJS entry points with declarations (`dist` only).
   when the report asked for `continuity: 'session'` or `'device'`.
 - **Collection options (`CollectOptions`, `IdentifyOptions`):** `signal`
   (`AbortSignalLike`), `incognitoDetection: 'standard' | 'extended'`, and `tag`.
-- **1-RTT server answer (`IdentifyResult`, `NativeIdentifyResult`):** `requestId`,
-  `visitorId` (`""` with `visitorIsNew: false` whenever `identifiable === false`,
-  inside an embedded WebView, or on high-risk unmatched Web traffic),
-  `visitorConfidence`, `identifiable`, `duplicate`, `state`, `suspectScore`
-  and `suspectLevel`. The signal report is what `collect()` returns.
-- **Canonical v3 risk signal catalogue (`Signal`, with `RiskSignal` as its type and the open
-  `SignalName`).** A trigger's `signal` is a raw detector, such as `Signal.VpnPublic`; its
-  `group` is the group it is reported under, such as `Signal.Vpn`.
+- **The identification answer (`IdentifyResult`, `IdentifyVisitor`, `IdentifyRisk`,
+  `NativeIdentifyResult`):** `requestId`, `state`, `duplicate`, `visitor` and `risk`.
+  `visitor` holds `id`, `identifiable`, `isNew` and `confidence` (0 to 100); `id` is
+  `null` whenever `identifiable` is `false`. `risk` holds `score` and `level`, and is
+  `null` when the event is unscored or the SDK key hides the score.
+  `NativeIdentifyResult` adds the `report` an app sent; in a browser the signal report
+  is what `collect()` returns.
+- **Canonical risk signal catalogue (`Signal`, with `RiskSignal` as its type and the open
+  `SignalName`).** It names every signal group, such as `Signal.Vpn` and
+  `Signal.InstrumentationDetected`, and every raw signal that fires inside one, such as
+  `Signal.VpnPublic` and `Signal.Instrumentation`.
 - **Runtime constants.** Every closed set of values is an `as const` object with a same-named
   type: `Signal`, `SuspectLevel`, `Confidence`, `EventState`, `ConsentState`,
   `Continuity`, `IncognitoDetection` and `SdkPlatform`. A member is its value in PascalCase, word by word
   (`Signal.FingerprintSuppressed` is `'fingerprint_suppressed'`, `SdkPlatform.ReactNativeIos`
   is `'react-native-ios'`). Comparing with the constant or with the string both compile, and
-  server-filled fields such as `state` and `IdentifyTrigger.signal` are typed open
+  server-filled fields such as `state` and `risk.level` are typed open
   (`EventState | (string & {})`), so a value a newer server adds still type-checks.
 
 ## Development

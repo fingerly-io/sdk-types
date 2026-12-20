@@ -6,9 +6,11 @@ import type {
   Continuity,
   FreshnessTicket,
   IdentifyOptions,
+  EventState,
   IdentifyResult,
+  IdentifyRisk,
   IdentifySubmission,
-  IdentifyTrigger,
+  IdentifyVisitor,
   IncognitoDetection,
   NativeIdentifyResult,
   RiskSignal,
@@ -18,32 +20,43 @@ import type {
   TicketRequest,
 } from '../src/index.js'
 
-describe('the v3 identify result', () => {
-  it('does not tell a browser or an app why a submission went unscored', () => {
-    // Only a secret key reads `reason`, on the server-side event read.
+describe('the identify result', () => {
+  it('groups the answer into visitor and risk', () => {
+    expectTypeOf<IdentifyResult>().toEqualTypeOf<{
+      requestId: string
+      state: EventState | (string & {})
+      duplicate: boolean
+      visitor: IdentifyVisitor
+      risk: IdentifyRisk | null
+    }>()
+    expectTypeOf<IdentifyVisitor>().toEqualTypeOf<{
+      id: string | null
+      identifiable: boolean
+      isNew: boolean
+      confidence: number
+    }>()
+    expectTypeOf<IdentifyRisk>().toEqualTypeOf<{
+      score: number
+      level: SuspectLevel | (string & {})
+    }>()
+  })
+
+  it('gives a native result the same fields and the report', () => {
+    expectTypeOf<NativeIdentifyResult>().toMatchTypeOf<IdentifyResult>()
+    expectTypeOf<NativeIdentifyResult['visitor']>().toEqualTypeOf<IdentifyVisitor>()
+    expectTypeOf<NativeIdentifyResult['risk']>().toEqualTypeOf<IdentifyRisk | null>()
+    expectTypeOf<NativeIdentifyResult['report']>().toEqualTypeOf<SignalReport>()
+  })
+
+  it('keeps the threshold, the triggers and the reason off the client', () => {
+    expectTypeOf<IdentifyRisk>().not.toHaveProperty('threshold')
+    expectTypeOf<IdentifyResult>().not.toHaveProperty('triggers')
     expectTypeOf<IdentifyResult>().not.toHaveProperty('reason')
-    expectTypeOf<NativeIdentifyResult>().not.toHaveProperty('reason')
-  })
-
-  it('aligns IdentifyResult with v3 Option B and verdict replay', () => {
-    expectTypeOf<IdentifyResult['visitorId']>().toEqualTypeOf<string>()
-    expectTypeOf<IdentifyResult['visitorIsNew']>().toEqualTypeOf<boolean>()
-    expectTypeOf<IdentifyResult['identifiable']>().toEqualTypeOf<boolean>()
-    expectTypeOf<IdentifyResult['visitorConfidence']>().toEqualTypeOf<number>()
-    expectTypeOf<IdentifyResult['suspectScore']>().toEqualTypeOf<number | null>()
-    expectTypeOf<IdentifyResult['suspectLevel']>().toEqualTypeOf<SuspectLevel | null>()
-    expectTypeOf<IdentifyResult['triggers']>().toEqualTypeOf<IdentifyTrigger[] | undefined>()
-    expectTypeOf<IdentifyResult['duplicate']>().toEqualTypeOf<boolean | undefined>()
-  })
-
-  it('removes legacy two-tier deferred and supplement fields', () => {
-    expectTypeOf<IdentifyResult>().not.toHaveProperty('deferred')
-    expectTypeOf<IdentifyResult>().not.toHaveProperty('deferredToken')
-    expectTypeOf<IdentifyResult>().not.toHaveProperty('verdicts')
-    expectTypeOf<SignalReport>().not.toHaveProperty('tiers')
-    expectTypeOf<NativeIdentifyResult['suspectScore']>().toEqualTypeOf<number | null>()
-    expectTypeOf<NativeIdentifyResult['suspectLevel']>().toEqualTypeOf<SuspectLevel | null>()
     expectTypeOf<NativeIdentifyResult>().not.toHaveProperty('triggers')
+    expectTypeOf<NativeIdentifyResult>().not.toHaveProperty('reason')
+    expectTypeOf<IdentifyResult>().not.toHaveProperty('visitorId')
+    expectTypeOf<IdentifyResult>().not.toHaveProperty('suspectScore')
+    expectTypeOf<SignalReport>().not.toHaveProperty('tiers')
   })
 })
 
@@ -84,7 +97,7 @@ describe('v3 submission envelope and risk signal catalogue', () => {
       'tampering',
       'custom_root_ca',
       'secondary_user_profile',
-      'frida',
+      'instrumentation',
       'mitm_attack',
       'root_apps',
       'jailbreak',

@@ -11,14 +11,15 @@ import {
   Signal,
   SuspectLevel,
   type IdentifyResult,
-  type IdentifyTrigger,
+  type IdentifyRisk,
   type NativeIdentifyResult,
   type RiskSignal,
   type SignalName,
 } from '../src/index.js'
 
 // Snapshots of the server's own lists, which the constants must match exactly.
-// Signal groups: server domain/risk/groups.go. Raw signals: domain/risk/signals.go.
+// Signal groups: server domain/risk/groups.go (the `groups` of contract/fixtures.json).
+// Raw signals: domain/risk/signals.go.
 const SERVER_GROUPS = [
   'active_call',
   'android_emulator',
@@ -35,10 +36,10 @@ const SERVER_GROUPS = [
   'device_inconsistent',
   'embedded_web_view',
   'fingerprint_suppressed',
-  'frida_detected',
   'high_activity',
   'identity_obfuscated',
   'incognito_mode',
+  'instrumentation_detected',
   'ios_simulator',
   'ip_blocklist',
   'ip_reputation',
@@ -47,7 +48,6 @@ const SERVER_GROUPS = [
   'mitm_attack',
   'network_anomaly',
   'privacy_settings',
-  'private_recurrence',
   'private_profile',
   'remote_control',
   'report_incomplete',
@@ -82,11 +82,11 @@ const SERVER_SIGNALS = [
   'emulator',
   'fetch_metadata_missing',
   'fingerprint_suppressed',
-  'frida',
   'geo_mismatch',
   'high_activity',
   'identity_obfuscated',
   'incognito',
+  'instrumentation',
   'ip_abuser',
   'ip_blocklist_attack_source',
   'ip_blocklist_email_spam',
@@ -96,6 +96,7 @@ const SERVER_SIGNALS = [
   'play_device_integrity_failed',
   'privacy_settings',
   'private_profile',
+  'private_recurrence',
   'probe_errors',
   'proxy',
   'remote_control',
@@ -187,23 +188,26 @@ describe('enum types', () => {
     expectTypeOf(Signal.FingerprintSuppressed).toEqualTypeOf<'fingerprint_suppressed'>()
   })
 
-  it('keeps suspectLevel closed, since the SDK drops values it does not know', () => {
-    expectTypeOf<IdentifyResult['suspectLevel']>().toEqualTypeOf<SuspectLevel | null>()
-    expectTypeOf<NativeIdentifyResult['suspectLevel']>().toEqualTypeOf<SuspectLevel | null>()
-  })
-
   it('types server values open, accepting constants, literals and new values', () => {
     expectTypeOf<IdentifyResult['state']>().toEqualTypeOf<EventState | (string & {})>()
-    expectTypeOf<IdentifyTrigger['signal']>().toEqualTypeOf<SignalName>()
-    expectTypeOf<IdentifyTrigger['group']>().toEqualTypeOf<SignalName | undefined>()
+    expectTypeOf<IdentifyRisk['level']>().toEqualTypeOf<SuspectLevel | (string & {})>()
+    expectTypeOf<NativeIdentifyResult['state']>().toEqualTypeOf<EventState | (string & {})>()
 
-    const result = { suspectLevel: 'high', state: 'enriched', triggers: [] } as unknown as IdentifyResult
-    const trigger: IdentifyTrigger = { signal: 'not_yet_a_signal', group: Signal.Vpn }
+    const result = {
+      risk: { score: 44, level: 'high' },
+      state: 'enriched',
+    } as unknown as IdentifyResult
+    const later: IdentifyRisk = { score: 90, level: 'not_yet_a_level' }
     expect([
-      result.suspectLevel === SuspectLevel.High,
-      result.suspectLevel === 'high',
+      result.risk?.level === SuspectLevel.High,
+      result.risk?.level === 'high',
       result.state === EventState.Enriched,
-      trigger.signal === Signal.FingerprintSuppressed,
+      later.level === SuspectLevel.High,
     ]).toEqual([true, true, true, false])
+  })
+
+  it('names the instrumentation group and signal neutrally', () => {
+    expect(Signal.InstrumentationDetected).toBe('instrumentation_detected')
+    expect(Signal.Instrumentation).toBe('instrumentation')
   })
 })
