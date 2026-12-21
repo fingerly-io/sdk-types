@@ -343,11 +343,9 @@ export type RiskSignal = Signal
 /**
  * An identification's `state`, the same list as `EventState` in
  * `@fingerly/node`: `Enriched` when it was fully processed, `Unavailable`
- * when the network lookup could not run, so it was not scored. `Pending` is
- * a server read's "not recorded yet"; an identify answer is never pending.
+ * when the network lookup could not run, so it was not scored.
  */
 export const EventState = {
-  Pending: 'pending',
   Enriched: 'enriched',
   Unavailable: 'unavailable',
 } as const

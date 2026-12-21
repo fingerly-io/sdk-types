@@ -159,7 +159,7 @@ describe('enum constants', () => {
   it('matches the server and SDK value lists', () => {
     expect(Object.values(SuspectLevel)).toEqual(['low', 'medium', 'high'])
     expect(Object.values(Confidence)).toEqual(['low', 'medium', 'high'])
-    expect(Object.values(EventState)).toEqual(['pending', 'enriched', 'unavailable'])
+    expect(Object.values(EventState)).toEqual(['enriched', 'unavailable'])
     expect(Object.values(ConsentState)).toEqual(['granted', 'pending', 'denied'])
     expect(Object.values(Continuity)).toEqual(['none', 'session', 'device'])
     expect(Object.values(IncognitoDetection)).toEqual(['standard', 'extended'])
