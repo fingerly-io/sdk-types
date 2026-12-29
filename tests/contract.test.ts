@@ -132,6 +132,7 @@ describe('web freshness ticket', () => {
       ticket: string
       expires_at: string
       pow_bits?: number
+      wait_ms?: number
     }>()
   })
 

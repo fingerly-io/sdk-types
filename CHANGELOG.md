@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- `IdentifySubmission` has `motion`, and `FreshnessTicket` has `wait_ms`: the
+  readings of an Android phone, and how long a report waits for them.
+
 ## 1.0.0
 
 - `IdentifyResult` is the grouped identification answer: `requestId`,

@@ -465,10 +465,19 @@ export interface IdentifySubmission {
   touch?: number
   /**
    * Technical readings, at most 8 triples of numbers (web only, with
-   * `continuity: 'device'` on an iPhone). Used for the answer and not stored
+   * `continuity: 'device'` on a phone). Used for the answer and not stored
    * with the event.
    */
   uptime?: readonly (readonly [number, number, number])[]
+  /**
+   * Technical readings: at most 400 numbers, and at most 8 pairs of them (web
+   * only, with `continuity: 'device'` on an Android phone). Used for the answer
+   * and not stored with the event.
+   */
+  motion?: {
+    readonly at: readonly number[]
+    readonly seen?: readonly (readonly [number, number])[]
+  }
 }
 
 /**
@@ -494,6 +503,11 @@ export interface FreshnessTicket {
    * when the SDK key does not ask for one.
    */
   pow_bits?: number
+  /**
+   * How long a report should wait for the readings the SDK has begun, in
+   * milliseconds from when identification began. Absent when it need not.
+   */
+  wait_ms?: number
 }
 
 /**
